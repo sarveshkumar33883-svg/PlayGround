@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta charset="utf-8"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>LAST OUTPOST</title>
 <style>
 *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#071016;font-family:Arial,system-ui;color:#e8f3ef;touch-action:none}canvas{display:block;width:100%;height:100%}
@@ -27,8 +27,8 @@ for(let i=0;i<30;i++){let x=rand(-58,58),z=rand(-58,58);if(Math.abs(x)<24&&z>-28
 obstacles.push({x:-14,z:-25,w:5,d:5,type:'crate'},{x:13,z:-25,w:5,d:5,type:'crate'},{x:-21,z:-12,w:6,d:6,type:'crate'},{x:21,z:-10,w:6,d:6,type:'crate'});
 let enemies=[];function spawnEnemies(n=12){enemies=[];for(let i=0;i<n;i++){let a=rand(0,Math.PI*2),r=rand(38,60);enemies.push({x:Math.cos(a)*r,z:Math.sin(a)*r,hp:3,speed:rand(.018,.028),phase:rand(0,6),hit:0,fire:rand(1,3)})}}spawnEnemies();
 function blocked(x,z,r=.7){if(Math.abs(x)>65||Math.abs(z)>65)return true;for(const o of obstacles){if(x+r>o.x-o.w/2&&x-r<o.x+o.w/2&&z+r>o.z-o.d/2&&z-r<o.z+o.d/2)return true}return false}
-function shoot(){if(!game||ammo<=0)return;ammo--;shots.push({x:player.x,z:player.z,angle,a:1});let hit=null,dist=999;for(const e of enemies){let dx=e.x-player.x,dz=e.z-player.z,d=Math.hypot(dx,dz);let ta=Math.atan2(dx,dz),diff=Math.atan2(Math.sin(ta-angle),Math.cos(ta-angle));if(d<dist&&Math.abs(diff)<.025+d*.0008){dist=d;hit=e}}if(hit){hit.hp--;hit.hit=1;for(let i=0;i<8;i++)particles.push({x:hit.x,y:.9,z:hit.z,vx:rand(-.08,.08),vy:rand(.03,.12),vz:rand(-.08,.08,lifetime:30)})}for(let i=0;i<3;i++)particles.push({x:player.x,z:player.z,vx:rand(-.03,.03),vy:.05,vz:rand(-.03,.03),life:12})}
-function update(dt){if(!game)return;const k=keys;let f=(k.w||k.arrowup?1:0)-(k.s||k.arrowdown?1:0),s=(k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0);if(touchMove){f=touchMove.y;s=touchMove.x}let sp=.12*dt;if(f||s){let fx=Math.sin(angle)*f+Math.cos(angle)*s,fz=Math.cos(angle)*f-Math.sin(angle)*s,l=Math.hypot(fx,fz)||1;fx/=l*f?1:1;fz/=l*f?1:1;if(!blocked(player.x+fx*sp,.9))player.x+=fx*sp;if(!blocked(player.x,player.z+fz*sp,.9))player.z+=fz*sp}
+function shoot(){if(!game||ammo<=0)return;ammo--;shots.push({x:player.x,z:player.z,angle,a:1});let hit=null,dist=999;for(const e of enemies){let dx=e.x-player.x,dz=e.z-player.z,d=Math.hypot(dx,dz);let ta=Math.atan2(dx,dz),diff=Math.atan2(Math.sin(ta-angle),Math.cos(ta-angle));if(d<dist&&Math.abs(diff)<.025+d*.0008){dist=d;hit=e}}if(hit){hit.hp--;hit.hit=1;for(let i=0;i<8;i++)particles.push({x:hit.x,y:.9,z:hit.z,vx:rand(-.08,.08),vy:rand(.03,.12),vz:rand(-.08,.08),life:30})}for(let i=0;i<3;i++)particles.push({x:player.x,z:player.z,vx:rand(-.03,.03),vy:.05,vz:rand(-.03,.03),life:12})}
+function update(dt){if(!game)return;const k=keys;let f=(k.w||k.arrowup?1:0)-(k.s||k.arrowdown?1:0),s=(k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0);if(touchMove){f=touchMove.y;s=touchMove.x}let sp=.12*dt;if(f||s){let fx=Math.sin(angle)*f+Math.cos(angle)*s,fz=Math.cos(angle)*f-Math.sin(angle)*s,l=Math.hypot(fx,fz)||1;fx/=l;fz/=l;if(!blocked(player.x+fx*sp,player.z,.9))player.x+=fx*sp;if(!blocked(player.x,player.z+fz*sp,.9))player.z+=fz*sp}
 if(firing&&(performance.now()-lastShot>85)){shoot();lastShot=performance.now()}for(const e of enemies){e.hit=Math.max(0,e.hit-dt*.08);e.phase+=dt*.035;e.fire-=dt*.016;if(e.fire<0&&Math.hypot(e.x-player.x,e.z-player.z)<28){e.fire=rand(1.5,3.5);health-=rand(3,7);damageFx();if(health<=0)end(false)}}
 for(let i=enemies.length-1;i>=0;i--){let e=enemies[i];if(e.hp<=0){score++;particles.push({x:e.x,y:1,z:e.z,vx:0,vy:.2,vz:0,life:60});enemies.splice(i,1);continue}let dx=player.x-e.x,dz=player.z-e.z,d=Math.hypot(dx,dz);if(d>7&&!blocked(e.x+dx/d*.09*dt,e.z+dz/d*.09*dt)){e.x+=dx/d*.018*dt;e.z+=dz/d*.018*dt}}
 for(const p of particles){p.life--;p.x+=p.vx*dt;p.y=(p.y||0)+p.vy*dt;p.z+=p.vz*dt;p.vy-=.008*dt}particles=particles.filter(p=>p.life>0);shots=shots.filter(s=>--s.a>0);document.getElementById('hp').textContent=Math.ceil(Math.max(0,health));document.getElementById('ammoText').textContent=ammo;document.getElementById('healthbar').style.width=(health)+'%';document.getElementById('count').textContent='• '+enemies.length+' HOSTILES';if(enemies.length===0)end(true);if(ammo===0&&reserve>0&&messageT<=0){message='RELOAD';messageT=45}}
@@ -41,7 +41,7 @@ let firing=false,lastShot=0;canvas.addEventListener('mousedown',e=>{if(e.button=
 function reload(){if(reserve>0&&ammo<30){let n=Math.min(30-ammo,reserve);ammo+=n;reserve-=n}}
 // Mobile controls
 let touchMove=null,lookTouch=null,moveTouch=null;function setupStick(el,move){let knob=el.querySelector('i');el.addEventListener('touchstart',e=>{e.preventDefault();move(e)});el.addEventListener('touchmove',e=>{e.preventDefault();move(e)});el.addEventListener('touchend',()=>{if(el.id==='stick')touchMove=null;else lookTouch=null;knob.style.transform=''})}
-setupStick(document.getElementById('stick'),e=>{let t=e.touches[0],r=e.currentTarget.getBoundingRect();let cx=r.left+r.width/2,cy=r.top+r.height/2,x=clamp((t.clientX-cx)/45,-1,1),y=clamp((t.clientY-cy)/45,-1,1);touchMove={x,y:-y};e.currentTarget.querySelector('i').style.transform=`translate(${x*28}px,${y*28}px)`});
+setupStick(document.getElementById('stick'),e=>{let t=e.touches[0],r=e.currentTarget.getBoundingClientRect();let cx=r.left+r.width/2,cy=r.top+r.height/2,x=clamp((t.clientX-cx)/45,-1,1),y=clamp((t.clientY-cy)/45,-1,1);touchMove={x,y:-y};e.currentTarget.querySelector('i').style.transform=`translate(${x*28}px,${y*28}px)`});
 setupStick(document.getElementById('look'),e=>{let t=e.touches[0];if(!lookTouch){lookTouch={id:t.identifier,x:t.clientX,y:t.clientY}}else if(t.identifier===lookTouch.id){let dx=t.clientX-lookTouch.x,dy=t.clientY-lookTouch.y;angle-=dx*.006;pitch=clamp(pitch-dy*.004,-.7,.7);lookTouch.x=t.clientX;lookTouch.y=t.clientY}e.currentTarget.querySelector('i').style.transform=`translate(${clamp((t.clientX-e.currentTarget.getBoundingClientRect().left-56)/2,-28,28)}px,${clamp((t.clientY-e.currentTarget.getBoundingClientRect().top-56)/2,-28,28)}px)`});
 let fireTimer=null;document.getElementById('look').addEventListener('touchstart',()=>{if(!game)return;if(ammo<=0)return reload();firing=true;fireTimer=setInterval(()=>shoot(),100)});document.getElementById('look').addEventListener('touchend',()=>{firing=false;clearInterval(fireTimer)}); 
 // 2.5D world renderer
@@ -56,7 +56,6 @@ let w=p.sc*o.w*.5,h=p.sc*o.d*.45;if(o.type==='wall'){ctx.fillStyle='#56645e';ctx
 // weapon
 if(game){let bob=Math.sin(performance.now*.012)*3;ctx.fillStyle='#111817';ctx.beginPath();ctx.moveTo(W*.58,H*.76+bob);ctx.lineTo(W*.73,H*.71+bob);ctx.lineTo(W*.69,H);ctx.lineTo(W*.46,H);ctx.closePath();ctx.fill();ctx.fillStyle='#2c3835';ctx.fillRect(W*.52,H*.77+bob,W*.18,H*.08);ctx.fillStyle='#090b0b';ctx.fillRect(W*.64,H*.69+bob,W*.045,H*.17)}
 if(messageT>0){messageT--;ctx.fillStyle='#ffcc5c';ctx.font='800 14px Arial';ctx.textAlign='center';ctx.fillText(message,W/2,H*.72)} }
-let keys={};let touchMove=null;
 function loop(t){let dt=clamp((t-last)/16.67,0,3)||1;last=t;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 })();
 </script></body></html>
